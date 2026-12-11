@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Temple &amp; Skyscraper – Pixel Art</title>
+<style>
+  :root {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    --bg: #f1ead9;
+    --text: #3a2f3f;
+    --frame: #8a5a3c;
+    --frame-dark: #4a2f20;
+    --mat: #e8d9b5;
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #17131f; --text: #e6dcef; --frame: #a8704a; --frame-dark: #2a1a10; --mat: #2b2338;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #17131f; --text: #e6dcef; --frame: #a8704a; --frame-dark: #2a1a10; --mat: #2b2338;
+  }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+    font-family: "Courier New", ui-monospace, monospace;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px; padding: 24px 12px;
+  }
+  .frame {
+    width: min(92vw, 640px);
+    border: 10px solid var(--frame);
+    outline: 4px solid var(--frame-dark);
+    box-shadow: 0 0 0 10px var(--mat) inset, 6px 6px 0 var(--frame-dark);
+    background: var(--mat);
+    padding: 10px;
+    box-sizing: border-box;
+  }
+  canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+  p { margin: 0; font-size: 14px; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+  <div class="frame"><canvas id="c" width="128" height="96"></canvas></div>
+  <p>OLD &amp; NEW — 128×96</p>
+<script>
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+const r = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+const px = (x, y, c) => r(x, y, 1, 1, c);
+
+let seed = 11;
+const GROUND = 82;
+
+// Sky: soft daytime gradient, dithered between bands
+const sky = ['#82c3ea', '#95cded', '#a9d8f1', '#bde3f5', '#d0edf8'];
+const bh = GROUND / sky.length;
+for (let y = 0; y < GROUND; y++) for (let x = 0; x < 128; x++) {
+  const t = y / bh; let i = Math.floor(t);
+  if (t - i > 0.75 && (x + y) % 2 === 0 && i < sky.length - 1) i++;
+  px(x, y, sky[i]);
+}
+
+/* ---------- Shrine hall: centred on the left border (x = 0), about half the hotel height ---------- */
+ctx.translate(0, 41);
+const wood = '#5a3a2a', woodD = '#3e2618', woodL = '#a8734a', plaster = '#ece4d2';
+const gold = '#d9a63c', tile = '#2e313c', tileL = '#50566a';
+
+// stone base, wooden veranda, railing
+r(0, 38, 24, 3, '#8c8c96'); r(0, 38, 24, 1, '#a6a6b0');
+r(0, 36, 24, 2, '#6a4630');
+// hall wall: plaster panels above, dark open interior below
+r(0, 27, 22, 3, plaster); r(0, 30, 22, 6, '#2a1a14'); r(0, 30, 22, 1, '#7a4a2a');
+r(0, 31, 4, 4, '#c58a40'); px(1, 32, '#e8b866'); px(2, 33, '#e8b866');
+for (const c of [4, 9, 14, 19, 21]) r(c, 27, 1, 9, woodD);
+for (let x = 0; x < 22; x++) px(x, 26, x % 2 ? gold : '#7a4a2a');  // bracket row
+r(0, 34, 24, 1, woodL);
+for (const x of [3, 7, 11, 15, 19, 23]) r(x, 34, 1, 2, wood);
+// stairs down on the right, with handrail
+for (let i = 0; i < 4; i++) {
+  r(24 + 2 * i, 37 + i, 2, 41 - 37 - i, '#9a9aa4');
+  r(24 + 2 * i, 35 + i, 2, 1, woodL);
+}
+
+// wide black lower roof with upturned eaves
+function roof(y, hw, rows) {
+  r(-hw - 1, y, 2 * hw + 3, 1, tileL);
+  for (let i = 0; i < rows; i++) r(-hw + i, y - 1 - i, 2 * (hw - i) + 1, 1, i % 2 ? tileL : tile);
+  px(hw + 2, y - 1, gold);
+}
+roof(25, 22, 4);
+
+// upper gabled roof with white gable wall, gold trim and crest
+r(0, 20, 20, 1, tile); px(20, 19, gold);
+for (let y = 4; y <= 20; y++) {
+  const e = Math.round((y - 4) * 17 / 16);
+  r(0, y, e + 1, 1, plaster);
+  r(Math.max(e - 1, 0), y, 3, 1, y % 2 ? tile : tileL);
+  if (e >= 3) px(e - 2, y, gold);
+}
+for (const y of [9, 15]) {
+  const w = Math.round((y - 4) * 17 / 16) - 3;
+  if (w >= 0) r(0, y, w + 1, 1, wood);
+}
+r(0, 11, 3, 3, gold); px(1, 12, '#b8392f');
+px(0, 3, gold); px(1, 3, gold); px(2, 2, gold); px(3, 1, gold);
+ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+/* ---------- Hotel tower: centred 10px beyond the right border, so slightly less than half shows ---------- */
+ctx.translate(10, 0);
+const cream = '#d8ccb0', slab = '#f4ecd6', glass = '#7d9bbf', glassD = '#6a88ad', mull = '#c9bb98';
+// stepped wing
+r(94, 44, 10, 2, slab); r(94, 46, 10, 24, cream);
+for (let y = 46; y < 66; y += 5) {
+  r(94, y, 10, 1, slab); r(94, y + 1, 10, 4, glass);
+  for (let x = 96; x < 104; x += 3) r(x, y + 1, 1, 4, mull);
+}
+// main tower with balcony bands
+r(104, 26, 24, 44, cream); r(104, 26, 1, 44, '#fff6dc');
+for (let y = 26; y < 70; y += 5) {
+  r(104, y, 24, 1, slab);
+  r(104, y + 1, 24, 4, glass); r(120, y + 1, 8, 4, glassD);
+  for (let x = 106; x < 128; x += 3) r(x, y + 1, 1, 4, mull);
+}
+// curved crown with vertical ribs, rising toward the centre line
+for (let x = 104; x < 128; x++) {
+  const t = (x - 104) / 23, top = Math.round(16 - 10 * t * t);
+  r(x, top, 1, 26 - top, x % 2 ? '#e8d9a8' : '#d2bf86');
+  px(x, top, '#fff6dc');
+}
+r(104, 24, 24, 2, slab);
+// podium with glass band and lit entrance
+r(88, 70, 40, 12, '#cfc3a8'); r(88, 70, 40, 1, slab);
+r(92, 73, 36, 4, glass);
+for (let x = 92; x < 128; x += 3) r(x, 73, 1, 4, mull);
+r(108, 77, 9, 5, '#f2d9a0'); r(112, 77, 1, 5, '#cfc3a8');
+
+ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+// Ground
+r(0, GROUND, 128, 14, '#8e8a82');
+r(0, GROUND, 128, 1, '#b0aaa0');
+</script>
+</body>
+</html>
