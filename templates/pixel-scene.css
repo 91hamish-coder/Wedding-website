@@ -1,32 +1,58 @@
 /*
-  Pixel art: shrine hall and hotel tower (128 x 96 pixels)
-  ---------------------------------------------------------
-  Pure CSS, no images. Each layer below is one band of identical pixel rows,
-  drawn as a hard-stop linear gradient.
+  Pixel art: shrine hall and hotel tower (128 x 96 pixels), phone-friendly
+  -----------------------------------------------------------------------
+  Pure CSS, no images. Each layer at the bottom is one band of identical
+  pixel rows, drawn as a hard-stop linear gradient.
 
-  Usage:
+  Usage (the viewport tag is needed for correct sizing on phones):
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    ...
     <div class="pixel-frame"><div class="pixel-scene" role="img"
          aria-label="Pixel art of a shrine hall beside a hotel tower"></div></div>
 
-  Change --u to resize: one art pixel = --u screen pixels (use whole numbers
-  so the edges stay crisp).
+  Sizing: --u is the on-screen size of one art pixel. On browsers that support
+  CSS round(), it is set so the picture fills the screen width (up to 5px per
+  pixel on larger screens) and snaps to whole device pixels, which keeps the
+  edges crisp on 1x, 2x and 3x phone screens. Older browsers fall back to 2px.
 */
 
 .pixel-frame {
+  --border: 6px;
+  --pad: 6px;
+  --margin: 8px;
+  --chrome: calc(2 * (var(--border) + var(--pad) + var(--margin)));  /* horizontal space used outside the picture */
+  --step: 1px;                      /* snap size: one device pixel at 1x */
   --frame: #8a5a3c;
   --frame-dark: #4a2f20;
   --mat: #e8d9b5;
-  display: inline-block;
-  border: 10px solid var(--frame);
-  outline: 4px solid var(--frame-dark);
-  box-shadow: 0 0 0 10px var(--mat) inset, 6px 6px 0 var(--frame-dark);
+  display: block;
+  width: fit-content;
+  margin: var(--margin) auto;
+  box-sizing: content-box;
+  border: var(--border) solid var(--frame);
+  outline: 3px solid var(--frame-dark);
+  outline-offset: 0;
+  box-shadow: 0 0 0 var(--border) var(--mat) inset, 3px 3px 0 var(--frame-dark);
   background: var(--mat);
-  padding: 10px;
+  padding: var(--pad);
   line-height: 0;
+}
+@media (min-resolution: 2dppx) { .pixel-frame { --step: 0.5px; } }
+@media (min-resolution: 3dppx) { .pixel-frame { --step: 0.33333px; } }
+
+/* Roomier frame on tablets and desktops */
+@media (min-width: 600px) {
+  .pixel-frame {
+    --border: 10px;
+    --pad: 10px;
+    --margin: 16px;
+    outline-width: 4px;
+    box-shadow: 0 0 0 var(--border) var(--mat) inset, 6px 6px 0 var(--frame-dark);
+  }
 }
 
 .pixel-scene {
-  --u: 4px;
+  --u: 2px;                         /* fallback for browsers without round() */
   width: calc(var(--u) * 128);
   height: calc(var(--u) * 96);
   background:
@@ -87,4 +113,10 @@
     linear-gradient(90deg, #8c8c96 0 calc(var(--u) * 24), #9a9aa4 0 calc(var(--u) * 32), #d0edf8 0 calc(var(--u) * 98), #cfc3a8 0 calc(var(--u) * 118), #f2d9a0 0 calc(var(--u) * 122), #cfc3a8 0 calc(var(--u) * 123), #f2d9a0 0 calc(var(--u) * 127), #cfc3a8 0) 0 calc(var(--u) * 81) / 100% calc(var(--u) * 1) no-repeat,
     linear-gradient(90deg, #b0aaa0 0) 0 calc(var(--u) * 82) / 100% calc(var(--u) * 1) no-repeat,
     linear-gradient(90deg, #8e8a82 0) 0 calc(var(--u) * 83) / 100% calc(var(--u) * 13) no-repeat;
+}
+
+@supports (width: round(down, 10px, 1px)) {
+  .pixel-scene {
+    --u: round(down, min((100vw - var(--chrome)) / 128, 5px), var(--step));
+  }
 }

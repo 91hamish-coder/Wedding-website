@@ -50,7 +50,11 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir()
-    shutil.copy(TPL / "style.css", OUT / "style.css")
+    css = (TPL / "style.css").read_text(encoding="utf-8")
+    art = TPL / "pixel-scene.css"
+    if art.exists():
+        css += "\n" + art.read_text(encoding="utf-8")
+    (OUT / "style.css").write_text(css, encoding="utf-8")
 
     for n, m in enumerate(messages, start=1):
         prev_m = messages[n - 2] if n > 1 else None
