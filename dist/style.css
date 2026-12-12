@@ -1,3 +1,4 @@
+/* ---------- Colors ---------- */
 :root {
   --bg: #eef1f4;
   --ink: #1d2733;
@@ -14,6 +15,8 @@
     --rule: #2c3640;
   }
 }
+
+/* ---------- Base ---------- */
 * { box-sizing: border-box; }
 html { background: var(--bg); color: var(--ink); }
 body {
@@ -22,16 +25,29 @@ body {
   font-size: 1.25rem;
   line-height: 1.65;
 }
-.message {
-  max-width: 34rem;
-  margin: 0 auto;
-  padding: 12vh 1.5rem 4rem;
-}
-h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .25rem; }
-article p { margin: 0 0 1.1em; font-size: 1.5rem; line-height: 1.5; }
-.count { margin: 0 0 1.5rem; color: var(--muted); font-size: .95rem; }
 a { color: var(--accent); text-underline-offset: .2em; }
 a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+/* ---------- Page layout ----------
+   .message is a wide column so the framed picture fits on desktop.
+   Everything except the picture is a centred, narrower text column that
+   keeps a 1.25rem gutter on phones. The picture frame sizes itself
+   (see templates/pixel-scene.css). */
+.message {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1rem 0 3rem;
+}
+.message > :not(.pixel-frame) {
+  width: min(36rem, calc(100% - 2.5rem));
+  margin-left: auto;
+  margin-right: auto;
+}
+
+h1 { font-size: 2rem; line-height: 1.2; margin-top: 1rem; margin-bottom: .25rem; }
+article p { margin: 0 0 1.1em; font-size: 1.5rem; line-height: 1.5; }
+.count { margin-top: 1.25rem; margin-bottom: 1.25rem; color: var(--muted); font-size: .95rem; }
+
 .pager {
   display: flex;
   justify-content: space-between;
@@ -41,16 +57,79 @@ a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-
   border-top: 1px solid var(--rule);
   font-size: 1rem;
 }
+.pager a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;            /* comfortable thumb target */
+}
+
 .list {
   list-style: none;
-  margin: 0;
   padding: 0;
+  margin-top: 0;
+  margin-bottom: 0;
   columns: 2 10rem;
   font-size: 1.05rem;
 }
 .list li { padding: .15rem 0; }
 
-/* Pixel-art scene: 128x128, shown at 2x. Change width/height to 256px, 384px, 512px for other whole-number scales. */
+/* ---------- Phones ---------- */
+@media (max-width: 600px) {
+  body { font-size: 1.1rem; }
+  article p { font-size: 1.3rem; line-height: 1.55; }
+}
+/*
+  Pixel art: shrine hall and hotel tower (128 x 96 pixels), phone-friendly
+  -----------------------------------------------------------------------
+  Pure CSS, no images. Each layer at the bottom is one band of identical
+  pixel rows, drawn as a hard-stop linear gradient.
+
+  Usage (the viewport tag is needed for correct sizing on phones):
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    ...
+    <div class="pixel-frame"><div class="pixel-scene" role="img"
+         aria-label="Pixel art of a shrine hall beside a hotel tower"></div></div>
+
+  Sizing: --u is the on-screen size of one art pixel. On browsers that support
+  CSS round(), it is set so the picture fills the screen width (up to 5px per
+  pixel on larger screens) and snaps to whole device pixels, which keeps the
+  edges crisp on 1x, 2x and 3x phone screens. Older browsers fall back to 2px.
+*/
+
+.pixel-frame {
+  --border: 6px;
+  --pad: 6px;
+  --margin: 8px;
+  --chrome: calc(2 * (var(--border) + var(--pad) + var(--margin)));  /* horizontal space used outside the picture */
+  --step: 1px;                      /* snap size: one device pixel at 1x */
+  --frame: #8a5a3c;
+  --frame-dark: #4a2f20;
+  --mat: #e8d9b5;
+  display: block;
+  width: fit-content;
+  margin: var(--margin) auto;
+  box-sizing: content-box;
+  border: var(--border) solid var(--frame);
+  outline: 3px solid var(--frame-dark);
+  outline-offset: 0;
+  box-shadow: 0 0 0 var(--border) var(--mat) inset, 3px 3px 0 var(--frame-dark);
+  background: var(--mat);
+  padding: var(--pad);
+  line-height: 0;
+}
+@media (min-resolution: 2dppx) { .pixel-frame { --step: 0.5px; } }
+@media (min-resolution: 3dppx) { .pixel-frame { --step: 0.33333px; } }
+
+/* Roomier frame on tablets and desktops */
+@media (min-width: 600px) {
+  .pixel-frame {
+    --border: 10px;
+    --pad: 10px;
+    --margin: 16px;
+    outline-width: 4px;
+    box-shadow: 0 0 0 var(--border) var(--mat) inset, 6px 6px 0 var(--frame-dark);
+  }
+}
 
 .pixel-scene {
   --u: 2px;                         /* fallback for browsers without round() */
@@ -116,109 +195,8 @@ a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-
     linear-gradient(90deg, #8e8a82 0) 0 calc(var(--u) * 83) / 100% calc(var(--u) * 13) no-repeat;
 }
 
-.message {
-  margin: 6vh auto;
-  padding: 2.5rem 1.5rem;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-}
-
-.pixel-frame {
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  outline: 0;
-  box-shadow: none;
-  background: none;
-  overflow: hidden;   /* trims the few pixels the rounding adds on the right */
-}
-
-.pixel-scene {
-  --step: 1px;                                  /* rounding step, one device pixel */
-}
-@media (min-resolution: 2dppx) { .pixel-scene { --step: 0.5px; } }
-@media (min-resolution: 3dppx) { .pixel-scene { --step: 0.33333px; } }
-
-@supports (width: round(up, 10px, 1px)) {
+@supports (width: round(down, 10px, 1px)) {
   .pixel-scene {
-    --u: round(up, calc(100vw / 128), var(--step));
+    --u: round(down, min((100vw - var(--chrome)) / 128, 5px), var(--step));
   }
-}
-
-/* Message box overlaid between the two buildings */
-body {
-  position: relative;
-  --cell: calc(100vw / 128);          /* one art pixel, close enough for positioning */
-}
-
-.message {
-  position: absolute;
-  z-index: 1;
-  left: calc(var(--cell) * 65);       /* centre of the gap between the buildings */
-  top: calc(var(--cell) * 6);
-  transform: translateX(-50%);
-  width: calc(var(--cell) * 60);      /* the gap is about 62-66 art pixels wide */
-  max-width: none;
-  max-height: calc(var(--cell) * 72); /* stays above the ground strip */
-  overflow-y: auto;                   /* long messages scroll inside the box */
-  margin: 0;
-  padding: 1.5rem 1.75rem;
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  border: 3px solid var(--ink);
-  box-shadow: 5px 5px 0 var(--rule);
-}
-.message .pager { margin-top: 1.5rem; }
-
-/* Phones: the gap is too narrow for readable text, so the box widens
-   and overlaps the buildings slightly. It still sits in the middle. */
-@media (max-width: 760px) {
-  .message {
-    left: 50vw;
-    top: calc(var(--cell) * 4);
-    width: 92vw;
-    max-height: none;                 /* grows with the message */
-    overflow: visible;
-    padding: 1.25rem 1.25rem;
-  }
-  article p { font-size: 1.2rem; }
-}
-
-/* ---- Image on top, message below, phone-friendly ---- */
-.pixel-scene {
-  position: static;
-  inset: auto;
-  z-index: auto;
-  display: block;
-  width: min(100%, 26rem);
-  height: auto;
-  aspect-ratio: 1 / 1;
-  margin: 0 auto 1.75rem;
-  background-size: 100% 100%;
-  background-position: center;
-  background-repeat: no-repeat;
-}
-
-.message {
-  max-width: 34rem;
-  margin: 0 auto;
-  padding: 1.5rem 1.25rem 3rem;
-  background: none;
-}
-
-.pager a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;   /* comfortable thumb target */
-}
-
-@media (max-width: 600px) {
-  .pixel-scene {
-    width: 100%;
-    aspect-ratio: 4 / 3;        /* shorter, so the text starts sooner */
-    background-size: cover;
-    background-position: center 35%;
-    margin-bottom: 1.25rem;
-  }
-  body { font-size: 1.1rem; }
-  article p { font-size: 1.3rem; line-height: 1.55; }
 }
